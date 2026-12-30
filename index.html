@@ -43,11 +43,15 @@ body:not(.intro) #intro{opacity:0;visibility:hidden}
 #msg{max-width:30em;min-height:7em;font-weight:300;font-size:18px;line-height:1.7;white-space:pre-line}
 @keyframes in{from{opacity:0;translate:0 30px}}
 @keyframes sway{to{transform:rotate(2deg) translateY(-6px)}}
+.h{position:fixed;bottom:-40px;z-index:3;pointer-events:none;color:#ff8fc8;text-shadow:0 0 14px #ff4fa8;opacity:0;animation:up linear infinite}
+@keyframes up{10%{opacity:.7}to{translate:0 -110vh;rotate:30deg;opacity:0}}
+.ily{font:400 clamp(34px,8vw,56px) "Great Vibes",cursive;color:#ffd6ea;text-shadow:0 0 22px #ff6fb5}
 </style>
 </head>
 <body class="intro">
 <div id="intro"><h1>Krystalová<br>soustava</h1>
-<p>Tři světy obíhají kolem zářícího Slunce. Splň obě mise na každé planetě a odemkni cestu k další.</p>
+<p>Tenhle vesmír jsem nechala vytvořit jen pro tebe. Splň obě mise na každé planetě a na konci tě čeká překvapení.</p>
+<div class="ily">Miluju tě ❤</div>
 <button id="start">Začít hru</button>
 <small>Tažením otáčíš pohled, kolečkem nebo dvěma prsty přibližuješ.</small></div>
 <div id="top"><h2>Krystalová soustava</h2><p id="hint"></p></div>
@@ -158,6 +162,8 @@ const planets=P.map((o,i)=>{const col=o.c.map(rgb),g=new T.Group();
 function meteors(sc,list,color){for(let j=0;j<4;j++){const m=glow(color,1,0);sc.add(m);m.scale.set(34,.7,1);m.material.rotation=-.5;
  list.push(t=>{const k=(t*.16+j*.27)%1,a=Math.floor(t*.16+j*.27)*7+j*3;m.position.set(Math.sin(a)*260-60+k*170,190+Math.cos(a)*50-k*93,-420);m.material.opacity=k<.3?Math.sin(k/.3*Math.PI):0})}}
 const sky0=[];meteors(space,sky0,'#bfe0ff');
+function skyHeart(sc,x,y,z,k){let i=0;const h=points(90,()=>{const a=i++/90*6.283;return[x+16*Math.sin(a)**3*k,y+(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*k,z]},5*k,['#ff8fc8','#ffd6ea']);sc.add(h);return h}
+skyHeart(space,-190,120,-420,4);skyHeart(space,230,90,430,4);
 /* povrch planety */
 let surf,anim=[];
 function surface(i){const o=P[i],s=new T.Scene();anim=[];s.fog=new T.FogExp2(new T.Color(o.sky[0]).lerp(new T.Color(o.sky[1]),.4),.0065);
@@ -187,7 +193,7 @@ function surface(i){const o=P[i],s=new T.Scene();anim=[];s.fog=new T.FogExp2(new
  [[45,95,-300,42],[-150,110,-320,18],[-55,140,-310,11],[150,75,-320,9]].forEach(([x,y,z,r])=>{const m=ball(r,new T.MeshStandardMaterial({map:moonT,emissive:'#5b4488',emissiveIntensity:.45,fog:false}),48);m.position.set(x,y,z);const halo=glow(o.atm,r*4.2,.3);halo.position.set(x,y,z-r);s.add(halo,m);anim.push(t=>m.rotation.y=t*.01)});
  const pm=new T.PMREMGenerator(ren);s.environment=pm.fromScene(s,0,1,1000).texture;pm.dispose();
  for(let j=0;j<28;j++){const x=(R()-.5)*90,z=10-R()*110,f=glow(o.atm,18+R()*22,.07);f.position.set(x,H(x,z)+1.5,z);s.add(f);anim.push(t=>f.position.x=x+Math.sin(t*.12+j)*7)}
- meteors(s,anim,o.atm);
+ meteors(s,anim,o.atm);const hr=skyHeart(s,-75,75,-290,1.5);anim.push(t=>hr.material.opacity=.7+.3*Math.sin(t*2));
  const cluster=(x,z,k)=>{const g=new T.Group();g.position.set(x,H(x,z)-.3,z);
   for(let j=0;j<11;j++){const c=o.cr[j%3],h=(j?2+R()*4:8)*k,w=h*.11,m=std({color:c,emissive:c,emissiveIntensity:.45,metalness:.4,roughness:.15,flatShading:true,transparent:true,opacity:.9});rim(m,'#bfe9ff');
    const b=new T.Mesh(new T.CylinderGeometry(w,w*.8,h,6),m),tip=new T.Mesh(new T.ConeGeometry(w,h*.25,6),m),q=new T.Group();
@@ -216,7 +222,7 @@ function fade(fn){const f=$('fade');f.style.background=`radial-gradient(circle,#
 function land(){surf=surface(planet);scene=surf.s;mode='surface';enter=t;$('back').hidden=$('missions').hidden=false;missions()}
 function missions(){const d=done[planet];$('hint').textContent=`${P[planet].n}: splněno ${d[0]+d[1]} ze 2 misí`;
  $('missions').innerHTML=d.map((v,k)=>`<div class="m"><h3>${G[planet*2+k][0]}</h3><p>${G[planet*2+k][1]}</p><button data-k="${k}">${v?'✓ Hrát znovu':'Hrát'}</button></div>`).join('')}
-function complete(k){if(done[planet][k])return;done[planet][k]=1;save();missions();if(!done[planet].every(Boolean))return;
+function complete(k){if(done[planet][k])return;done[planet][k]=1;save();missions();if(!done[planet].every(Boolean)){const l=$('done');l.textContent=['Jsi můj nejoblíbenější člověk ❤','S tebou je všechno hezčí ❤','Jsi moje hvězda ❤'][planet];l.classList.add('on');setTimeout(()=>l.classList.remove('on'),2600);return}
  const h=$('done');h.textContent=planet<2?`Planeta ${P[planet].n} dokončena. Odemčena planeta ${P[planet+1].n}!`:'Gratulace! Celá soustava je dokončena.';h.classList.add('on');setTimeout(()=>{h.classList.remove('on');if(done.flat().every(Boolean))finale()},3800);
  const b=points(600,()=>[0,0,0],.9,[...P[planet].cr,'#fff']),vel=[...Array(600)].map(()=>V(...onSphere(5+R()*14)())),start=t,p=b.geometry.attributes.position;
  b.position.set(0,surf.y,-4);surf.s.add(b);const f=()=>{const a=t-start;vel.forEach((v,j)=>p.setXYZ(j,v.x*a,v.y*a-2*a*a,v.z*a));p.needsUpdate=true;b.material.opacity=Math.max(0,1-a/3.5)};anim.push(f)}
@@ -302,6 +308,7 @@ if(location.hash==='#finale'){document.body.classList.remove('intro');finale()}
 if(done.flat().some(Boolean))$('start').textContent='Pokračovat ve hře';
 $('start').onclick=()=>document.body.classList.remove('intro');
 
+for(let i=0;i<16;i++){const e=document.createElement('span');e.className='h';e.textContent='♥';e.style.cssText=`left:${R()*96}%;font-size:${12+R()*20}px;animation-duration:${9+R()*10}s;animation-delay:${-R()*18}s`;document.body.append(e)}
 const clock=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);t+=dt;
  if(mode!=='surface'){sunM.uniforms.t.value=neb.uniforms.t.value=t;ray.material.rotation=t*.03;dust.rotation.y=t*.01;belt.rotation.y=t*.012;sky0.forEach(f=>f(t));
