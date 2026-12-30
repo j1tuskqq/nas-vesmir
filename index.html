@@ -79,8 +79,7 @@ const P=[
  {n:'Růženín',r:5.6,d:54,sp:.028,c:['#4a1454','#b23f8c','#ff8fbf','#ffe0d2'],atm:'#ff86c8',sky:['#2b0b42','#f08ab5'],gr:'#5a1f52',cr:['#ff6fb5','#ffb36b','#c06bff'],gas:1}];
 
 let done=[[0,0],[0,0],[0,0]];
-try{const s=JSON.parse(localStorage.getItem('krystal'));if(s&&s.length===3)done=s}catch(e){}
-const save=()=>{try{localStorage.setItem('krystal',JSON.stringify(done))}catch(e){}};
+const save=()=>{}; // postup se neukládá, po obnovení se hraje od začátku
 const open=i=>i===0||done[i-1].every(Boolean);
 
 const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
